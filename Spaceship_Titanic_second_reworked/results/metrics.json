@@ -3,7 +3,7 @@
   "oof_accuracy_selected": 0.816058897963879,
   "threshold": 0.5,
   "oof_roc_auc": 0.9011482144738228,
-  "oof_log_loss": 0.39127280303149337,
+  "oof_log_loss": 0.3912728030314933,
   "cv_accuracy_mean": 0.8160590554072913,
   "cv_accuracy_std": 0.005079562535345134,
   "folds": 5,
