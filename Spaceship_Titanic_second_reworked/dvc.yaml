@@ -1,0 +1,79 @@
+stages:
+  sanitize:
+    cmd: python pipeline.py sanitize
+    deps:
+      - pipeline.py
+      - data/train.csv
+      - data/test.csv
+      - data/sample_submission.csv
+    params:
+      - sanitize
+    outs:
+      - artifacts/sanitized
+  prepare:
+    cmd: python pipeline.py prepare
+    deps:
+      - pipeline.py
+      - artifacts/sanitized
+    params:
+      - prepare
+    outs:
+      - artifacts/prepared.pkl
+  featurize:
+    cmd: python pipeline.py featurize
+    deps:
+      - pipeline.py
+      - features.py
+      - artifacts/prepared.pkl
+    params:
+      - featurize
+    outs:
+      - artifacts/features.pkl
+  train:
+    cmd: python pipeline.py train
+    deps:
+      - pipeline.py
+      - artifacts/prepared.pkl
+      - artifacts/features.pkl
+    params:
+      - prepare.seed
+      - train
+      - tracking
+    outs:
+      - models
+      - artifacts/training
+    metrics:
+      - dvclive/metrics.json:
+          cache: false
+    plots:
+      - dvclive/plots/metrics:
+          cache: false
+          x: step
+  evaluate:
+    cmd: python pipeline.py evaluate
+    deps:
+      - pipeline.py
+      - artifacts/prepared.pkl
+      - artifacts/training
+    params:
+      - evaluate
+    outs:
+      - results/submission.csv
+      - results/oof_predictions.csv
+      - results/test_probabilities.csv
+      - results/feature_importance.csv
+      - results/cv_scores.csv
+      - results/metrics.txt
+    metrics:
+      - results/metrics.json:
+          cache: false
+    plots:
+      - results/threshold_scores.csv:
+          cache: false
+          x: threshold
+          y: accuracy
+      - results/confusion_matrix.csv:
+          cache: false
+          template: confusion
+          x: predicted
+          y: actual

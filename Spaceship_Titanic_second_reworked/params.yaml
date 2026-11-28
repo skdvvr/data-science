@@ -1,0 +1,22 @@
+sanitize:
+  strip_whitespace: true
+prepare:
+  seed: 42
+  folds: 5
+featurize:
+  enabled: true
+train:
+  iterations: 650
+  depth: 6
+  learning_rate: 0.045
+  l2_leaf_reg: 5
+  early_stopping_rounds: 110
+  thread_count: -1
+tracking:
+  log_every: 25
+evaluate:
+  threshold: 0.5
+  optimize_threshold: true
+  threshold_min: 0.43
+  threshold_max: 0.57
+  threshold_step: 0.005

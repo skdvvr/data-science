@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+/artifacts/
+/models/
+/dvclive/report.html
+/dvclive/params.yaml
+/models
