@@ -1,0 +1,29 @@
+{
+  "catboost": {
+    "oof_accuracy_05": 0.816058897963879,
+    "oof_roc_auc": 0.9011482144738228,
+    "oof_log_loss": 0.39127280303149337,
+    "cv_accuracy_mean": 0.8160590554072913,
+    "cv_accuracy_std": 0.005079562535345134,
+    "fit_predict_seconds": 26.56122399999913,
+    "folds": 5
+  },
+  "ludwig": {
+    "oof_accuracy_05": 0.8032900034510526,
+    "oof_roc_auc": 0.8854167604058426,
+    "oof_log_loss": 0.4199189575237909,
+    "cv_accuracy_mean": 0.8032903186956514,
+    "cv_accuracy_std": 0.008823709784095276,
+    "fit_predict_seconds": 48.64015237499916,
+    "folds": 5
+  },
+  "lightautoml": {
+    "oof_accuracy_05": 0.8017945473369378,
+    "oof_roc_auc": 0.8841027003764212,
+    "oof_log_loss": 0.4357128681780125,
+    "cv_accuracy_mean": 0.8017940816217143,
+    "cv_accuracy_std": 0.004894299162587899,
+    "fit_predict_seconds": 16.801581333000286,
+    "folds": 5
+  }
+}

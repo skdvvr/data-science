@@ -1,0 +1,65 @@
+{
+    "fold_1": {
+        "learn": {
+            "Accuracy": 0.8307448950244464,
+            "Logloss": 0.3621833775180004
+        },
+        "validation": {
+            "Accuracy": 0.8125359401955147,
+            "Logloss": 0.38196324465157705
+        },
+        "iteration": 193
+    },
+    "step": 93,
+    "cv": {
+        "fold_accuracy": 0.8107019562715765,
+        "mean_accuracy": 0.8160590554072913
+    },
+    "fold_2": {
+        "learn": {
+            "Accuracy": 0.8700028760425654,
+            "Logloss": 0.3098615639335617
+        },
+        "validation": {
+            "Accuracy": 0.8062104657849338,
+            "Logloss": 0.390778131049151
+        },
+        "iteration": 457
+    },
+    "fold_3": {
+        "learn": {
+            "Accuracy": 0.8357779695139488,
+            "Logloss": 0.354701263253502
+        },
+        "validation": {
+            "Accuracy": 0.8154111558366878,
+            "Logloss": 0.3876093304904856
+        },
+        "iteration": 224
+    },
+    "fold_4": {
+        "learn": {
+            "Accuracy": 0.8736161035226456,
+            "Logloss": 0.294933726837571
+        },
+        "validation": {
+            "Accuracy": 0.8193325661680092,
+            "Logloss": 0.36310622874080767
+        },
+        "iteration": 538
+    },
+    "fold_5": {
+        "learn": {
+            "Accuracy": 0.8904385334291877,
+            "Logloss": 0.2787946785674334
+        },
+        "validation": {
+            "Accuracy": 0.8095512082853855,
+            "Logloss": 0.3962964269629089
+        },
+        "iteration": 650
+    },
+    "oof": {
+        "accuracy_05": 0.816058897963879
+    }
+}

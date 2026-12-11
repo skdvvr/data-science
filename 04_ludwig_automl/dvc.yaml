@@ -1,0 +1,191 @@
+stages:
+  sanitize:
+    cmd: python pipeline.py sanitize
+    deps:
+      - pipeline.py
+      - data/train.csv
+      - data/test.csv
+      - data/sample_submission.csv
+      - benchmark_utils.py
+    params:
+      - sanitize
+    outs:
+      - artifacts/sanitized
+  prepare:
+    cmd: python pipeline.py prepare
+    deps:
+      - pipeline.py
+      - artifacts/sanitized
+      - benchmark_utils.py
+    params:
+      - prepare
+    outs:
+      - artifacts/prepared.pkl
+  featurize:
+    cmd: python pipeline.py featurize
+    deps:
+      - pipeline.py
+      - features.py
+      - artifacts/prepared.pkl
+      - benchmark_utils.py
+    params:
+      - featurize
+    outs:
+      - artifacts/features.pkl
+  train:
+    cmd: python pipeline.py train
+    deps:
+      - pipeline.py
+      - artifacts/prepared.pkl
+      - artifacts/features.pkl
+      - benchmark_utils.py
+      - requirements.txt
+      - requirements-benchmark.txt
+    params:
+      - prepare.seed
+      - train
+      - tracking
+    outs:
+      - models
+      - artifacts/training
+    metrics:
+      - dvclive/metrics.json:
+          cache: false
+    plots:
+      - dvclive/plots/metrics:
+          cache: false
+          x: step
+  evaluate:
+    cmd: python pipeline.py evaluate
+    deps:
+      - pipeline.py
+      - artifacts/prepared.pkl
+      - artifacts/training
+      - benchmark_utils.py
+    params:
+      - evaluate
+    outs:
+      - results/submission.csv
+      - results/oof_predictions.csv
+      - results/test_probabilities.csv
+      - results/feature_importance.csv
+      - results/cv_scores.csv
+      - results/metrics.txt
+    metrics:
+      - results/metrics.json:
+          cache: false
+    plots:
+      - results/threshold_scores.csv:
+          cache: false
+          x: threshold
+          y: accuracy
+      - results/confusion_matrix.csv:
+          cache: false
+          template: confusion
+          x: predicted
+          y: actual
+  train_ludwig:
+    cmd: python benchmark.py train ludwig
+    deps:
+      - benchmark.py
+      - benchmark_utils.py
+      - pipeline.py
+      - artifacts/prepared.pkl
+      - artifacts/features.pkl
+      - requirements-benchmark.txt
+      - requirements.txt
+    params:
+      - prepare.seed
+      - benchmark.ludwig
+    outs:
+      - benchmark_models/ludwig
+      - artifacts/benchmark/ludwig
+  train_lightautoml:
+    cmd: env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 python -u benchmark.py train lightautoml
+    deps:
+      - benchmark.py
+      - benchmark_utils.py
+      - pipeline.py
+      - artifacts/prepared.pkl
+      - artifacts/features.pkl
+      - requirements-benchmark.txt
+      - requirements.txt
+    params:
+      - prepare.seed
+      - benchmark.lightautoml
+    outs:
+      - benchmark_models/lightautoml
+      - artifacts/benchmark/lightautoml
+  benchmark_catboost:
+    cmd: python benchmark.py evaluate catboost
+    deps:
+      - benchmark.py
+      - benchmark_utils.py
+      - pipeline.py
+      - artifacts/prepared.pkl
+      - artifacts/features.pkl
+      - artifacts/training
+    outs:
+      - results/benchmark/catboost/submission.csv
+      - results/benchmark/catboost/oof_predictions.csv
+      - results/benchmark/catboost/test_probabilities.csv
+      - results/benchmark/catboost/cv_scores.csv
+      - results/benchmark/catboost/run.json
+    metrics:
+      - results/benchmark/catboost/metrics.json:
+          cache: false
+  benchmark_ludwig:
+    cmd: python benchmark.py evaluate ludwig
+    deps:
+      - benchmark.py
+      - benchmark_utils.py
+      - pipeline.py
+      - artifacts/prepared.pkl
+      - artifacts/features.pkl
+      - artifacts/benchmark/ludwig
+    outs:
+      - results/benchmark/ludwig/submission.csv
+      - results/benchmark/ludwig/oof_predictions.csv
+      - results/benchmark/ludwig/test_probabilities.csv
+      - results/benchmark/ludwig/cv_scores.csv
+      - results/benchmark/ludwig/run.json
+    metrics:
+      - results/benchmark/ludwig/metrics.json:
+          cache: false
+  benchmark_lightautoml:
+    cmd: python benchmark.py evaluate lightautoml
+    deps:
+      - benchmark.py
+      - benchmark_utils.py
+      - pipeline.py
+      - artifacts/prepared.pkl
+      - artifacts/features.pkl
+      - artifacts/benchmark/lightautoml
+    outs:
+      - results/benchmark/lightautoml/submission.csv
+      - results/benchmark/lightautoml/oof_predictions.csv
+      - results/benchmark/lightautoml/test_probabilities.csv
+      - results/benchmark/lightautoml/cv_scores.csv
+      - results/benchmark/lightautoml/run.json
+    metrics:
+      - results/benchmark/lightautoml/metrics.json:
+          cache: false
+  compare:
+    cmd: python benchmark.py compare
+    deps:
+      - benchmark.py
+      - benchmark_utils.py
+      - pipeline.py
+      - artifacts/prepared.pkl
+      - artifacts/features.pkl
+      - results/benchmark/catboost/metrics.json
+      - results/benchmark/catboost/run.json
+      - results/benchmark/ludwig/metrics.json
+      - results/benchmark/ludwig/run.json
+      - results/benchmark/lightautoml/metrics.json
+      - results/benchmark/lightautoml/run.json
+    outs:
+      - results/benchmark/comparison.csv
+    metrics:
+      - results/benchmark/comparison.json:
+          cache: false

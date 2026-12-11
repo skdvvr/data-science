@@ -1,0 +1,9 @@
+{
+  "model_sha256": "29e654eca2e75f6f264d35d4e79bb8a232ffc64ae682f16ea85d5b93dde5f131",
+  "preprocess": "nfkc-html-whitespace-v1",
+  "catalog_sha256": "68a34c87e5939864772dfbb7c57ff36982df276395d4c5455a74280d11e86859",
+  "expected_points": 1000,
+  "collection": "products_finetuned",
+  "points": 1000,
+  "dimension": 512
+}

@@ -1,0 +1,9 @@
+{
+  "oof_accuracy_05": 0.8017945473369378,
+  "oof_roc_auc": 0.8841027003764212,
+  "oof_log_loss": 0.4357128681780125,
+  "cv_accuracy_mean": 0.8017940816217143,
+  "cv_accuracy_std": 0.004894299162587899,
+  "fit_predict_seconds": 16.801581333000286,
+  "folds": 5
+}

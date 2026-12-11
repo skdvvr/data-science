@@ -1,0 +1,11 @@
+# Python 3.12. Install this file, not the two frameworks independently.
+-r requirements.txt
+ludwig==0.17.10
+lightautoml==0.4.2
+# LightAutoML 0.4.2 requires statsmodels<=0.14.0; keep its numerical stack compatible.
+numpy>=1.26,<2
+# PyArrow 26 requires NumPy 2 at import time (not declared in its pip metadata).
+# datasets 5.2 requires PyArrow >=24; version 25 supports both constraints.
+pyarrow==25.0.1
+scipy>=1.11,<1.13
+scikit-learn==1.6.1

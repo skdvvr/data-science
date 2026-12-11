@@ -1,0 +1,11 @@
+{
+  "products": 1000,
+  "preprocess": "nfkc-html-whitespace-v1",
+  "catalog_sha256": "68a34c87e5939864772dfbb7c57ff36982df276395d4c5455a74280d11e86859",
+  "queries_sha256": "785ca0c9b2a701b84b092fbb7c69e5c41ae5b2629cc0457fd5715735b044d0bb",
+  "splits": {
+    "train": 20,
+    "validation": 10,
+    "test": 10
+  }
+}

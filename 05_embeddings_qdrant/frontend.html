@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Поиск товаров</title>
+<style>body{font:18px system-ui;max-width:850px;margin:60px auto;padding:0 20px;background:#f7f8fa;color:#17233a}input,button{font:inherit;padding:12px;border:1px solid #bac4d4;border-radius:8px}input{flex:1;min-width:0}form{display:flex;gap:10px}button{background:#193e82;color:white;cursor:pointer}article{padding:20px;margin-top:12px;background:white;border-radius:12px}small{color:#57657a}h2{font-size:20px}</style>
+<h1>Семантический поиск товаров</h1><p>Опишите, что вам нужно: например, «чем защитить дерево на улице».</p>
+<form><input aria-label="Поисковый запрос" required maxlength="4000" placeholder="Введите запрос"><button>Найти</button></form>
+<p id="status" role="status"></p><main></main>
+<script>
+const form=document.querySelector('form'), status=document.querySelector('#status'), main=document.querySelector('main');
+form.addEventListener('submit',async e=>{e.preventDefault();main.replaceChildren();status.textContent='Ищем…';form.querySelector('button').disabled=true;
+try{const r=await fetch('/search?'+new URLSearchParams({q:form.querySelector('input').value,top_k:10}));const data=await r.json();if(!r.ok)throw Error(typeof data.detail==='string'?data.detail:'Не удалось выполнить поиск');
+status.textContent=data.length?`Найдено: ${data.length}`:'Товары не найдены';
+for(const p of data){const a=document.createElement('article');for(const [tag,text] of [['small',p.category_name],['h2',p.name],['p',p.description],['small',`Сходство: ${p.score.toFixed(3)} · ID: ${p.id}`]]){const el=document.createElement(tag);el.textContent=text;a.append(el)}main.append(a)}}
+catch(e){status.textContent=e.message}finally{form.querySelector('button').disabled=false}});
+</script></html>

@@ -1,0 +1,78 @@
+{
+  "seed": 42,
+  "epochs": 3,
+  "batch_size": 8,
+  "learning_rate": 2e-05,
+  "loss": "TripletLoss(cosine, margin=0.2)",
+  "catalog_sha256": "68a34c87e5939864772dfbb7c57ff36982df276395d4c5455a74280d11e86859",
+  "queries_sha256": "785ca0c9b2a701b84b092fbb7c69e5c41ae5b2629cc0457fd5715735b044d0bb",
+  "validation_history": [
+    {
+      "epoch": 1,
+      "loss": 0.21911348899205527,
+      "queries": 10,
+      "hit_rate@1": 0.4,
+      "hit_rate@10": 0.5,
+      "recall@10": 0.045000000000000005,
+      "mrr@10": 0.45,
+      "positive_cosine": 0.9562198281288147,
+      "negative_cosine": 0.9508394122123718
+    },
+    {
+      "epoch": 2,
+      "loss": 0.20341146488984427,
+      "queries": 10,
+      "hit_rate@1": 0.4,
+      "hit_rate@10": 0.5,
+      "recall@10": 0.037,
+      "mrr@10": 0.4166666666666667,
+      "positive_cosine": 0.9613441348075866,
+      "negative_cosine": 0.9588901281356812
+    },
+    {
+      "epoch": 3,
+      "loss": 0.20724228024482727,
+      "queries": 10,
+      "hit_rate@1": 0.4,
+      "hit_rate@10": 0.6,
+      "recall@10": 0.037,
+      "mrr@10": 0.4325,
+      "positive_cosine": 0.9707234680652619,
+      "negative_cosine": 0.9688115537166595
+    }
+  ],
+  "versions": {
+    "torch": "2.15.0",
+    "sentence-transformers": "3.4.1",
+    "transformers": "4.49.0",
+    "numpy": "1.26.4"
+  },
+  "test_before": {
+    "queries": 10,
+    "hit_rate@1": 0.5,
+    "hit_rate@10": 0.5,
+    "recall@10": 0.024,
+    "mrr@10": 0.5,
+    "positive_cosine": 0.8880707561969757,
+    "negative_cosine": 0.8771184682846069
+  },
+  "validation_before": {
+    "queries": 10,
+    "hit_rate@1": 0.5,
+    "hit_rate@10": 0.5,
+    "recall@10": 0.044,
+    "mrr@10": 0.5,
+    "positive_cosine": 0.8949626982212067,
+    "negative_cosine": 0.8811742544174195
+  },
+  "selected_epoch": 0,
+  "test_after": {
+    "queries": 10,
+    "hit_rate@1": 0.5,
+    "hit_rate@10": 0.5,
+    "recall@10": 0.024,
+    "mrr@10": 0.5,
+    "positive_cosine": 0.8880707561969757,
+    "negative_cosine": 0.8771184682846069
+  }
+}

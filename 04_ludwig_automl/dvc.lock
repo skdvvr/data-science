@@ -1,0 +1,532 @@
+schema: '2.0'
+stages:
+  sanitize:
+    cmd: python pipeline.py sanitize
+    deps:
+    - path: benchmark_utils.py
+      hash: md5
+      md5: 4f9d67375319c75b6b5391419ba30a30
+      size: 795
+    - path: data/sample_submission.csv
+      hash: md5
+      md5: 3a6a8fbeadb084d5227ae05cf4f4e3e2
+      size: 59902
+    - path: data/test.csv
+      hash: md5
+      md5: 5ded803886f27a2f241763327b14a19e
+      size: 372487
+    - path: data/train.csv
+      hash: md5
+      md5: 8cf8d6d39aecf7cc6466eb79b0ed6e1b
+      size: 805421
+    - path: pipeline.py
+      hash: md5
+      md5: 9b2ec4a74c61228fdef202d00edb390c
+      size: 13529
+    params:
+      params.yaml:
+        sanitize:
+          strip_whitespace: true
+    outs:
+    - path: artifacts/sanitized
+      hash: md5
+      md5: d3fc2b9c2ec538d6cf11cc7ed0c6a34d.dir
+      size: 1238010
+      nfiles: 4
+  prepare:
+    cmd: python pipeline.py prepare
+    deps:
+    - path: artifacts/sanitized
+      hash: md5
+      md5: d3fc2b9c2ec538d6cf11cc7ed0c6a34d.dir
+      size: 1238010
+      nfiles: 4
+    - path: benchmark_utils.py
+      hash: md5
+      md5: 4f9d67375319c75b6b5391419ba30a30
+      size: 795
+    - path: pipeline.py
+      hash: md5
+      md5: 9b2ec4a74c61228fdef202d00edb390c
+      size: 13529
+    params:
+      params.yaml:
+        prepare:
+          seed: 42
+          folds: 5
+    outs:
+    - path: artifacts/prepared.pkl
+      hash: md5
+      md5: 9f4308a66b2ce2ee6179b15bfd67d851
+      size: 1722572
+  featurize:
+    cmd: python pipeline.py featurize
+    deps:
+    - path: artifacts/prepared.pkl
+      hash: md5
+      md5: 9f4308a66b2ce2ee6179b15bfd67d851
+      size: 1722572
+    - path: benchmark_utils.py
+      hash: md5
+      md5: 4f9d67375319c75b6b5391419ba30a30
+      size: 795
+    - path: features.py
+      hash: md5
+      md5: 5cd510a71cb29f2e77ac4acb65581d61
+      size: 2874
+    - path: pipeline.py
+      hash: md5
+      md5: 9b2ec4a74c61228fdef202d00edb390c
+      size: 13529
+    params:
+      params.yaml:
+        featurize:
+          enabled: true
+    outs:
+    - path: artifacts/features.pkl
+      hash: md5
+      md5: d5864d2188688ed5ff25f7278f0affc4
+      size: 4205171
+  train:
+    cmd: python pipeline.py train
+    deps:
+    - path: artifacts/features.pkl
+      hash: md5
+      md5: d5864d2188688ed5ff25f7278f0affc4
+      size: 4205171
+    - path: artifacts/prepared.pkl
+      hash: md5
+      md5: 9f4308a66b2ce2ee6179b15bfd67d851
+      size: 1722572
+    - path: benchmark_utils.py
+      hash: md5
+      md5: 4f9d67375319c75b6b5391419ba30a30
+      size: 795
+    - path: pipeline.py
+      hash: md5
+      md5: 9b2ec4a74c61228fdef202d00edb390c
+      size: 13529
+    - path: requirements-benchmark.txt
+      hash: md5
+      md5: 9a4adf62de672728040b430658e5c5a0
+      size: 440
+    - path: requirements.txt
+      hash: md5
+      md5: cf9944922df45f09f556bca0e4d8a62d
+      size: 106
+    params:
+      params.yaml:
+        prepare.seed: 42
+        tracking:
+          log_every: 25
+        train:
+          iterations: 650
+          depth: 6
+          learning_rate: 0.045
+          l2_leaf_reg: 5
+          early_stopping_rounds: 110
+          thread_count: -1
+    outs:
+    - path: artifacts/training
+      hash: md5
+      md5: d6b805516c51314fbdd67fbeee2a99e8.dir
+      size: 374585
+      nfiles: 5
+    - path: dvclive/metrics.json
+      hash: md5
+      md5: bfc388c7e985768ebcd08f849d6da04c
+      size: 1612
+    - path: dvclive/plots/metrics
+      hash: md5
+      md5: e1f40942971b7fed879007653db645e9.dir
+      size: 9058
+      nfiles: 28
+    - path: models
+      hash: md5
+      md5: a6c939c5bf22a2efd230b7a378357bca.dir
+      size: 2178460
+      nfiles: 5
+  evaluate:
+    cmd: python pipeline.py evaluate
+    deps:
+    - path: artifacts/prepared.pkl
+      hash: md5
+      md5: 9f4308a66b2ce2ee6179b15bfd67d851
+      size: 1722572
+    - path: artifacts/training
+      hash: md5
+      md5: d6b805516c51314fbdd67fbeee2a99e8.dir
+      size: 374585
+      nfiles: 5
+    - path: benchmark_utils.py
+      hash: md5
+      md5: 4f9d67375319c75b6b5391419ba30a30
+      size: 795
+    - path: pipeline.py
+      hash: md5
+      md5: 9b2ec4a74c61228fdef202d00edb390c
+      size: 13529
+    params:
+      params.yaml:
+        evaluate:
+          threshold: 0.5
+          optimize_threshold: true
+          threshold_min: 0.43
+          threshold_max: 0.57
+          threshold_step: 0.005
+    outs:
+    - path: results/confusion_matrix.csv
+      hash: md5
+      md5: ae8df8bf6228d30bfc924979db3c9102
+      size: 34789
+    - path: results/cv_scores.csv
+      hash: md5
+      md5: ed4bbcc759d7ba32644c52deb77489c8
+      size: 152
+    - path: results/feature_importance.csv
+      hash: md5
+      md5: 548779ca5fc9f8262dfe8988a75dbe40
+      size: 1396
+    - path: results/metrics.json
+      hash: md5
+      md5: 8b3738fafc5a723e84220524d2c9ebe1
+      size: 327
+    - path: results/metrics.txt
+      hash: md5
+      md5: dab57c3d5385df948a79af2cf91885b9
+      size: 431
+    - path: results/oof_predictions.csv
+      hash: md5
+      md5: df9cdfd4aac5ba28b1e5a673c2f1017b
+      size: 254829
+    - path: results/submission.csv
+      hash: md5
+      md5: 126f9cd8a6a6101fba8795b742efd66c
+      size: 57665
+    - path: results/test_probabilities.csv
+      hash: md5
+      md5: 974a79c8cfdb2b46f863b45b75d4ab54
+      size: 116736
+    - path: results/threshold_scores.csv
+      hash: md5
+      md5: 31ac5dcd196764bc76d460ee2e967834
+      size: 721
+  train_ludwig:
+    cmd: python benchmark.py train ludwig
+    deps:
+    - path: artifacts/features.pkl
+      hash: md5
+      md5: d5864d2188688ed5ff25f7278f0affc4
+      size: 4205171
+    - path: artifacts/prepared.pkl
+      hash: md5
+      md5: 9f4308a66b2ce2ee6179b15bfd67d851
+      size: 1722572
+    - path: benchmark.py
+      hash: md5
+      md5: 457a46f2e5378da83869bf01d64e234d
+      size: 9392
+    - path: benchmark_utils.py
+      hash: md5
+      md5: 4f9d67375319c75b6b5391419ba30a30
+      size: 795
+    - path: pipeline.py
+      hash: md5
+      md5: 9b2ec4a74c61228fdef202d00edb390c
+      size: 13529
+    - path: requirements-benchmark.txt
+      hash: md5
+      md5: 9a4adf62de672728040b430658e5c5a0
+      size: 440
+    - path: requirements.txt
+      hash: md5
+      md5: cf9944922df45f09f556bca0e4d8a62d
+      size: 106
+    params:
+      params.yaml:
+        benchmark.ludwig:
+          epochs: 40
+          early_stop: 7
+          batch_size: 256
+          learning_rate: 0.001
+          hidden_size: 128
+          cpu_threads: 4
+        prepare.seed: 42
+    outs:
+    - path: artifacts/benchmark/ludwig
+      hash: md5
+      md5: 36c8ca35a22d505de8dfb69b7097e14e.dir
+      size: 373876
+      nfiles: 4
+    - path: benchmark_models/ludwig
+      hash: md5
+      md5: aadb577223fec1e4b3de2cd6f309f9fa.dir
+      size: 3418721
+      nfiles: 55
+  train_lightautoml:
+    cmd: env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+      VECLIB_MAXIMUM_THREADS=1 python -u benchmark.py train lightautoml
+    deps:
+    - path: artifacts/features.pkl
+      hash: md5
+      md5: d5864d2188688ed5ff25f7278f0affc4
+      size: 4205171
+    - path: artifacts/prepared.pkl
+      hash: md5
+      md5: 9f4308a66b2ce2ee6179b15bfd67d851
+      size: 1722572
+    - path: benchmark.py
+      hash: md5
+      md5: 457a46f2e5378da83869bf01d64e234d
+      size: 9392
+    - path: benchmark_utils.py
+      hash: md5
+      md5: 4f9d67375319c75b6b5391419ba30a30
+      size: 795
+    - path: pipeline.py
+      hash: md5
+      md5: 9b2ec4a74c61228fdef202d00edb390c
+      size: 13529
+    - path: requirements-benchmark.txt
+      hash: md5
+      md5: 9a4adf62de672728040b430658e5c5a0
+      size: 440
+    - path: requirements.txt
+      hash: md5
+      md5: cf9944922df45f09f556bca0e4d8a62d
+      size: 106
+    params:
+      params.yaml:
+        benchmark.lightautoml:
+          timeout_per_fold: 120
+          cpu_threads: 1
+          use_algos:
+          - - linear_l2
+            - cb
+        prepare.seed: 42
+    outs:
+    - path: artifacts/benchmark/lightautoml
+      hash: md5
+      md5: 16db366aa0568146a3ad16dc1dee907b.dir
+      size: 372657
+      nfiles: 4
+    - path: benchmark_models/lightautoml
+      hash: md5
+      md5: 46c96d237777f108960114edb36ea385.dir
+      size: 4134086
+      nfiles: 5
+  benchmark_catboost:
+    cmd: python benchmark.py evaluate catboost
+    deps:
+    - path: artifacts/features.pkl
+      hash: md5
+      md5: d5864d2188688ed5ff25f7278f0affc4
+      size: 4205171
+    - path: artifacts/prepared.pkl
+      hash: md5
+      md5: 9f4308a66b2ce2ee6179b15bfd67d851
+      size: 1722572
+    - path: artifacts/training
+      hash: md5
+      md5: d6b805516c51314fbdd67fbeee2a99e8.dir
+      size: 374585
+      nfiles: 5
+    - path: benchmark.py
+      hash: md5
+      md5: 457a46f2e5378da83869bf01d64e234d
+      size: 9392
+    - path: benchmark_utils.py
+      hash: md5
+      md5: 4f9d67375319c75b6b5391419ba30a30
+      size: 795
+    - path: pipeline.py
+      hash: md5
+      md5: 9b2ec4a74c61228fdef202d00edb390c
+      size: 13529
+    outs:
+    - path: results/benchmark/catboost/cv_scores.csv
+      hash: md5
+      md5: ed4bbcc759d7ba32644c52deb77489c8
+      size: 152
+    - path: results/benchmark/catboost/metrics.json
+      hash: md5
+      md5: 96aa62b9cdd62a9153e24186afb4be0e
+      size: 262
+    - path: results/benchmark/catboost/oof_predictions.csv
+      hash: md5
+      md5: df9cdfd4aac5ba28b1e5a673c2f1017b
+      size: 254829
+    - path: results/benchmark/catboost/run.json
+      hash: md5
+      md5: 267eefe15326c9a29f34c56a10a8eeaf
+      size: 1472
+    - path: results/benchmark/catboost/submission.csv
+      hash: md5
+      md5: 126f9cd8a6a6101fba8795b742efd66c
+      size: 57665
+    - path: results/benchmark/catboost/test_probabilities.csv
+      hash: md5
+      md5: 974a79c8cfdb2b46f863b45b75d4ab54
+      size: 116736
+  benchmark_ludwig:
+    cmd: python benchmark.py evaluate ludwig
+    deps:
+    - path: artifacts/benchmark/ludwig
+      hash: md5
+      md5: 36c8ca35a22d505de8dfb69b7097e14e.dir
+      size: 373876
+      nfiles: 4
+    - path: artifacts/features.pkl
+      hash: md5
+      md5: d5864d2188688ed5ff25f7278f0affc4
+      size: 4205171
+    - path: artifacts/prepared.pkl
+      hash: md5
+      md5: 9f4308a66b2ce2ee6179b15bfd67d851
+      size: 1722572
+    - path: benchmark.py
+      hash: md5
+      md5: 457a46f2e5378da83869bf01d64e234d
+      size: 9392
+    - path: benchmark_utils.py
+      hash: md5
+      md5: 4f9d67375319c75b6b5391419ba30a30
+      size: 795
+    - path: pipeline.py
+      hash: md5
+      md5: 9b2ec4a74c61228fdef202d00edb390c
+      size: 13529
+    outs:
+    - path: results/benchmark/ludwig/cv_scores.csv
+      hash: md5
+      md5: ee429dccab4ed57af7dcb1fbd65e6307
+      size: 232
+    - path: results/benchmark/ludwig/metrics.json
+      hash: md5
+      md5: 4c1f629ca2cd5c29722d932c84d64d0c
+      size: 262
+    - path: results/benchmark/ludwig/oof_predictions.csv
+      hash: md5
+      md5: c7666d88ea8f13d622ed2d3a768873fc
+      size: 255224
+    - path: results/benchmark/ludwig/run.json
+      hash: md5
+      md5: 2cf069317f1e6b95fcd402478d01cbb8
+      size: 1470
+    - path: results/benchmark/ludwig/submission.csv
+      hash: md5
+      md5: bc3de81ca6dd6ae95953416a7ebcf9b7
+      size: 57633
+    - path: results/benchmark/ludwig/test_probabilities.csv
+      hash: md5
+      md5: 640860157554c53e17562661ce94266b
+      size: 116950
+  benchmark_lightautoml:
+    cmd: python benchmark.py evaluate lightautoml
+    deps:
+    - path: artifacts/benchmark/lightautoml
+      hash: md5
+      md5: 16db366aa0568146a3ad16dc1dee907b.dir
+      size: 372657
+      nfiles: 4
+    - path: artifacts/features.pkl
+      hash: md5
+      md5: d5864d2188688ed5ff25f7278f0affc4
+      size: 4205171
+    - path: artifacts/prepared.pkl
+      hash: md5
+      md5: 9f4308a66b2ce2ee6179b15bfd67d851
+      size: 1722572
+    - path: benchmark.py
+      hash: md5
+      md5: 457a46f2e5378da83869bf01d64e234d
+      size: 9392
+    - path: benchmark_utils.py
+      hash: md5
+      md5: 4f9d67375319c75b6b5391419ba30a30
+      size: 795
+    - path: pipeline.py
+      hash: md5
+      md5: 9b2ec4a74c61228fdef202d00edb390c
+      size: 13529
+    outs:
+    - path: results/benchmark/lightautoml/cv_scores.csv
+      hash: md5
+      md5: decf516d735ab4a2f341b76437e6fe49
+      size: 229
+    - path: results/benchmark/lightautoml/metrics.json
+      hash: md5
+      md5: 0ae25bd0c86c8def7cf0a662ce1c0eb8
+      size: 263
+    - path: results/benchmark/lightautoml/oof_predictions.csv
+      hash: md5
+      md5: 0f6ebc628214cc731e7ed03331740356
+      size: 254359
+    - path: results/benchmark/lightautoml/run.json
+      hash: md5
+      md5: 3fdde75cf0a7c08699b35581e1e603fc
+      size: 1476
+    - path: results/benchmark/lightautoml/submission.csv
+      hash: md5
+      md5: 13fbe00c3a12356dff99e09518ab41a2
+      size: 57594
+    - path: results/benchmark/lightautoml/test_probabilities.csv
+      hash: md5
+      md5: aaa8e0dfc84ca6bae72468f9ab64d3db
+      size: 116593
+  compare:
+    cmd: python benchmark.py compare
+    deps:
+    - path: artifacts/features.pkl
+      hash: md5
+      md5: d5864d2188688ed5ff25f7278f0affc4
+      size: 4205171
+    - path: artifacts/prepared.pkl
+      hash: md5
+      md5: 9f4308a66b2ce2ee6179b15bfd67d851
+      size: 1722572
+    - path: benchmark.py
+      hash: md5
+      md5: 457a46f2e5378da83869bf01d64e234d
+      size: 9392
+    - path: benchmark_utils.py
+      hash: md5
+      md5: 4f9d67375319c75b6b5391419ba30a30
+      size: 795
+    - path: pipeline.py
+      hash: md5
+      md5: 9b2ec4a74c61228fdef202d00edb390c
+      size: 13529
+    - path: results/benchmark/catboost/metrics.json
+      hash: md5
+      md5: 96aa62b9cdd62a9153e24186afb4be0e
+      size: 262
+    - path: results/benchmark/catboost/run.json
+      hash: md5
+      md5: 267eefe15326c9a29f34c56a10a8eeaf
+      size: 1472
+    - path: results/benchmark/lightautoml/metrics.json
+      hash: md5
+      md5: 0ae25bd0c86c8def7cf0a662ce1c0eb8
+      size: 263
+    - path: results/benchmark/lightautoml/run.json
+      hash: md5
+      md5: 3fdde75cf0a7c08699b35581e1e603fc
+      size: 1476
+    - path: results/benchmark/ludwig/metrics.json
+      hash: md5
+      md5: 4c1f629ca2cd5c29722d932c84d64d0c
+      size: 262
+    - path: results/benchmark/ludwig/run.json
+      hash: md5
+      md5: 2cf069317f1e6b95fcd402478d01cbb8
+      size: 1470
+    outs:
+    - path: results/benchmark/comparison.csv
+      hash: md5
+      md5: 949585828196498dcca01837c510a385
+      size: 486
+    - path: results/benchmark/comparison.json
+      hash: md5
+      md5: 86bcd35f9b89393860693d4e28c29919
+      size: 884

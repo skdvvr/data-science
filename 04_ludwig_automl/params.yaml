@@ -1,0 +1,35 @@
+sanitize:
+  strip_whitespace: true
+prepare:
+  seed: 42
+  folds: 5
+featurize:
+  enabled: true
+train:
+  iterations: 650
+  depth: 6
+  learning_rate: 0.045
+  l2_leaf_reg: 5
+  early_stopping_rounds: 110
+  thread_count: -1
+tracking:
+  log_every: 25
+evaluate:
+  threshold: 0.5
+  optimize_threshold: true
+  threshold_min: 0.43
+  threshold_max: 0.57
+  threshold_step: 0.005
+benchmark:
+  ludwig:
+    epochs: 40
+    early_stop: 7
+    batch_size: 256
+    learning_rate: 0.001
+    hidden_size: 128
+    cpu_threads: 4
+  lightautoml:
+    timeout_per_fold: 120
+    cpu_threads: 1
+    use_algos:
+      - [linear_l2, cb]

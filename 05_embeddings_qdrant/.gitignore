@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+artifacts/
+# Original downloaded workshop: Docker layers, model cache, images and old DB.
+reference/highload_2025/*.zip
+reference/highload_2025/arm64/
+reference/highload_2025/embeddings_workshop/models_cache/
+reference/highload_2025/embeddings_workshop/.idea/
+reference/highload_2025/embeddings_workshop/3-search_and_recs/demo_qdrant_storage/
+reference/highload_2025/embeddings_workshop/3-search_and_recs/data/
+reference/highload_2025/embeddings_workshop/3-search_and_recs/fine_tuned_text_model/

@@ -1,0 +1,10 @@
+# Python 3.11 or 3.12. Keep independent of the Ludwig/AutoML environment.
+sentence-transformers==3.4.1
+transformers>=4.41,<4.50
+datasets>=2.19,<3
+torch>=2.2,<3
+numpy>=1.26,<3
+qdrant-client>=1.13,<2
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+httpx>=0.27,<1
